@@ -1,0 +1,141 @@
+DATA 1945 missing 876 Little_p 1.5546002682726612e-07
+FIT Mean {}
+VALIDATED Mean {} loss= 0.67022
+FIT Median {}
+VALIDATED Median {} loss= 0.702852
+FIT Mode {}
+VALIDATED Mode {} loss= 0.773652
+FIT KNN {'k': 3}
+VALIDATED KNN {'k': 3} loss= 0.536279
+FIT KNN {'k': 5}
+VALIDATED KNN {'k': 5} loss= 0.53872
+FIT KNN {'k': 9}
+VALIDATED KNN {'k': 9} loss= 0.519213
+FIT KNN {'k': 15}
+VALIDATED KNN {'k': 15} loss= 0.508997
+FIT MICE {'rounds': 10}
+VALIDATED MICE {'rounds': 10} loss= 0.682044
+FIT MICE {'rounds': 20}
+VALIDATED MICE {'rounds': 20} loss= 0.683967
+FIT RF-FCS {'rounds': 10, 'depth': 8, 'leaf': 3}
+VALIDATED RF-FCS {'rounds': 10, 'depth': 8, 'leaf': 3} loss= 0.437994
+FIT RF-FCS {'rounds': 10, 'depth': 12, 'leaf': 3}
+VALIDATED RF-FCS {'rounds': 10, 'depth': 12, 'leaf': 3} loss= 0.44584
+FIT RF-FCS {'rounds': 10, 'depth': None, 'leaf': 8}
+VALIDATED RF-FCS {'rounds': 10, 'depth': None, 'leaf': 8} loss= 0.450316
+TEST empirical_MAR_10_r01 completed 1 /90
+TEST empirical_MAR_10_r02 completed 2 /90
+TEST empirical_MAR_10_r03 completed 3 /90
+TEST empirical_MAR_10_r04 completed 4 /90
+TEST empirical_MAR_10_r05 completed 5 /90
+TEST empirical_MAR_10_r06 completed 6 /90
+TEST empirical_MAR_10_r07 completed 7 /90
+TEST empirical_MAR_10_r08 completed 8 /90
+TEST empirical_MAR_10_r09 completed 9 /90
+TEST empirical_MAR_10_r10 completed 10 /90
+TEST empirical_MAR_10_r11 completed 11 /90
+TEST empirical_MAR_10_r12 completed 12 /90
+TEST empirical_MAR_10_r13 completed 13 /90
+TEST empirical_MAR_10_r14 completed 14 /90
+TEST empirical_MAR_10_r15 completed 15 /90
+TEST empirical_MAR_10_r16 completed 16 /90
+TEST empirical_MAR_10_r17 completed 17 /90
+TEST empirical_MAR_10_r18 completed 18 /90
+TEST empirical_MAR_10_r19 completed 19 /90
+TEST empirical_MAR_10_r20 completed 20 /90
+TEST empirical_MAR_10_r21 completed 21 /90
+TEST empirical_MAR_10_r22 completed 22 /90
+TEST empirical_MAR_10_r23 completed 23 /90
+TEST empirical_MAR_10_r24 completed 24 /90
+TEST empirical_MAR_10_r25 completed 25 /90
+TEST empirical_MAR_10_r26 completed 26 /90
+TEST empirical_MAR_10_r27 completed 27 /90
+TEST empirical_MAR_10_r28 completed 28 /90
+TEST empirical_MAR_10_r29 completed 29 /90
+TEST empirical_MAR_10_r30 completed 30 /90
+TEST empirical_MAR_20_r01 completed 31 /90
+TEST empirical_MAR_20_r02 completed 32 /90
+TEST empirical_MAR_20_r03 completed 33 /90
+TEST empirical_MAR_20_r04 completed 34 /90
+TEST empirical_MAR_20_r05 completed 35 /90
+TEST empirical_MAR_20_r06 completed 36 /90
+TEST empirical_MAR_20_r07 completed 37 /90
+TEST empirical_MAR_20_r08 completed 38 /90
+TEST empirical_MAR_20_r09 completed 39 /90
+TEST empirical_MAR_20_r10 completed 40 /90
+TEST empirical_MAR_20_r11 completed 41 /90
+TEST empirical_MAR_20_r12 completed 42 /90
+TEST empirical_MAR_20_r13 completed 43 /90
+TEST empirical_MAR_20_r14 completed 44 /90
+TEST empirical_MAR_20_r15 completed 45 /90
+TEST empirical_MAR_20_r16 completed 46 /90
+TEST empirical_MAR_20_r17 completed 47 /90
+TEST empirical_MAR_20_r18 completed 48 /90
+TEST empirical_MAR_20_r19 completed 49 /90
+TEST empirical_MAR_20_r20 completed 50 /90
+TEST empirical_MAR_20_r21 completed 51 /90
+TEST empirical_MAR_20_r22 completed 52 /90
+TEST empirical_MAR_20_r23 completed 53 /90
+TEST empirical_MAR_20_r24 completed 54 /90
+TEST empirical_MAR_20_r25 completed 55 /90
+TEST empirical_MAR_20_r26 completed 56 /90
+TEST empirical_MAR_20_r27 completed 57 /90
+TEST empirical_MAR_20_r28 completed 58 /90
+TEST empirical_MAR_20_r29 completed 59 /90
+TEST empirical_MAR_20_r30 completed 60 /90
+TEST empirical_MAR_30_r01 completed 61 /90
+TEST empirical_MAR_30_r02 completed 62 /90
+TEST empirical_MAR_30_r03 completed 63 /90
+TEST empirical_MAR_30_r04 completed 64 /90
+TEST empirical_MAR_30_r05 completed 65 /90
+TEST empirical_MAR_30_r06 completed 66 /90
+TEST empirical_MAR_30_r07 completed 67 /90
+TEST empirical_MAR_30_r08 completed 68 /90
+TEST empirical_MAR_30_r09 completed 69 /90
+TEST empirical_MAR_30_r10 completed 70 /90
+TEST empirical_MAR_30_r11 completed 71 /90
+TEST empirical_MAR_30_r12 completed 72 /90
+TEST empirical_MAR_30_r13 completed 73 /90
+TEST empirical_MAR_30_r14 completed 74 /90
+TEST empirical_MAR_30_r15 completed 75 /90
+TEST empirical_MAR_30_r16 completed 76 /90
+TEST empirical_MAR_30_r17 completed 77 /90
+TEST empirical_MAR_30_r18 completed 78 /90
+TEST empirical_MAR_30_r19 completed 79 /90
+TEST empirical_MAR_30_r20 completed 80 /90
+TEST empirical_MAR_30_r21 completed 81 /90
+TEST empirical_MAR_30_r22 completed 82 /90
+TEST empirical_MAR_30_r23 completed 83 /90
+TEST empirical_MAR_30_r24 completed 84 /90
+TEST empirical_MAR_30_r25 completed 85 /90
+TEST empirical_MAR_30_r26 completed 86 /90
+TEST empirical_MAR_30_r27 completed 87 /90
+TEST empirical_MAR_30_r28 completed 88 /90
+TEST empirical_MAR_30_r29 completed 89 /90
+TEST empirical_MAR_30_r30 completed 90 /90
+COMPLETE 102.8 seconds
+AUDIT 15 /90 masks
+AUDIT 30 /90 masks
+AUDIT 45 /90 masks
+AUDIT 60 /90 masks
+AUDIT 75 /90 masks
+AUDIT 90 /90 masks
+{
+  "status": "PASS",
+  "masks_checked": 90,
+  "test_datasets_checked": 900,
+  "real_datasets_checked": 10,
+  "metrics_per_draw_checked": 4500,
+  "masked_prediction_rows_checked": 166800,
+  "input_unchanged": true,
+  "patient_split_disjoint": true,
+  "masks_reproducible": true,
+  "all_saved_values_checked": true,
+  "binary_and_static_constraints": true
+}
+scenario split              level  total_cases  retained_cases  excluded_cases  excluded_pct  observed_cells_before  observed_cells_retained
+ natural   all              visit         1945            1150             795     40.874036                   8849                     5750
+ natural   all       patient_mean          312             185             127     40.705128                   1419                      925
+ natural   all patient_all_visits          312             150             162     51.923077                   8849                     4785
+Đã dựng 17 figures tại archived_benchmark\results\figures
+HOÀN TẤT: archived_benchmark

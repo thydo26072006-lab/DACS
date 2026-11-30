@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "masks_checked": 90,
+  "test_datasets_checked": 900,
+  "real_datasets_checked": 10,
+  "metrics_per_draw_checked": 4500,
+  "masked_prediction_rows_checked": 166800,
+  "input_unchanged": true,
+  "patient_split_disjoint": true,
+  "masks_reproducible": true,
+  "all_saved_values_checked": true,
+  "binary_and_static_constraints": true
+}

@@ -1,0 +1,6 @@
+﻿variable,train_SD,unit
+ascites,0.23278142563,patient
+copper,97.1641264556,patient
+hepato,0.499596714857,visit
+bili,5.83085928195,visit
+albumin,0.497004256493,visit

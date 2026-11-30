@@ -1,0 +1,13 @@
+scenario,split,level,total_cases,retained_cases,excluded_cases,excluded_pct,observed_cells_before,observed_cells_retained
+natural,all,visit,1945,1150,795,40.87403598971722,8849,5750
+natural,all,patient_mean,312,185,127,40.705128205128204,1419,925
+natural,all,patient_all_visits,312,150,162,51.92307692307693,8849,4785
+natural,train,visit,1361,837,524,38.50110213078619,6235,4185
+natural,train,patient_mean,218,133,85,38.99082568807339,995,665
+natural,train,patient_all_visits,218,106,112,51.37614678899083,6235,3425
+natural,validation,visit,280,151,129,46.07142857142857,1262,755
+natural,validation,patient_mean,47,28,19,40.42553191489361,215,140
+natural,validation,patient_all_visits,47,22,25,53.191489361702125,1262,580
+natural,test,visit,304,162,142,46.71052631578947,1352,810
+natural,test,patient_mean,47,24,23,48.93617021276596,209,120
+natural,test,patient_all_visits,47,22,25,53.191489361702125,1352,780

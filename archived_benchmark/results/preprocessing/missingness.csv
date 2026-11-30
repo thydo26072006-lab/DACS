@@ -1,0 +1,12 @@
+variable,missing_cells,missing_pct
+id,0,0.0
+trt,0,0.0
+age,0,0.0
+sex,0,0.0
+day,0,0.0
+ascites,346,17.789203084832906
+hepato,61,3.1362467866323906
+bili,0,0.0
+albumin,0,0.0
+copper,469,24.11311053984576
+sex_num,0,0.0

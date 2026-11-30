@@ -1,0 +1,16 @@
+{
+  "Mean": {},
+  "Median": {},
+  "Mode": {},
+  "KNN": {
+    "k": 15
+  },
+  "MICE": {
+    "rounds": 10
+  },
+  "RF-FCS": {
+    "rounds": 10,
+    "depth": 8,
+    "leaf": 3
+  }
+}

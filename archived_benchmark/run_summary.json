@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "reference_pdf": "Report_MissingValue_DoMaiThy_2413445.pdf",
+  "reference_pages": 51,
+  "mice": "BayesianRidge, 10 rounds selected by validation, 5 draws",
+  "test_masks": 90,
+  "test_datasets": 900,
+  "real_missing_datasets": 10,
+  "figures": [
+    "figure_3_1_first_ten_dataset_rows.png",
+    "figure_3_2_exploratory_data_analysis.png",
+    "figure_3_3_continuous_target_distributions.png",
+    "figure_3_4_natural_missingness_by_target.png",
+    "figure_3_5_leakage_free_experimental_workflow.png",
+    "figure_4_2_continuous_recovery_nrmse.png",
+    "figure_4_3_copper_nrmse_by_masking_rate.png",
+    "figure_4_4_bili_nrmse_by_masking_rate.png",
+    "figure_4_5_albumin_nrmse_by_masking_rate.png",
+    "figure_4_6_binary_recovery_metrics.png",
+    "figure_4_7_overall_method_ranking.png",
+    "figure_4_8_mice_training_chain_traces.png",
+    "supplementary_benchmark_log.png",
+    "supplementary_continuous_distributions.png",
+    "supplementary_masked_albumin_example.png",
+    "supplementary_mice_bayesian_ridge_code.png",
+    "supplementary_nrmse_at_30_percent.png",
+    "supplementary_runtime_and_temporal_preservation.png"
+  ],
+  "archived_source_code_sha256": "f1ee938def9b6a9e94d5ebfc1015c105970bd1170a63af01e84a864203e5ea46",
+  "archived_preprocessing_sha256": "ad06a37096637c672b2b4feb25f9ee0cabd3948b7079250c8b8436e4a93d5dc7"
+}

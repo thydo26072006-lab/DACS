@@ -1,0 +1,20 @@
+[
+  "figure_3_1_first_ten_dataset_rows.png",
+  "figure_3_2_exploratory_data_analysis.png",
+  "figure_3_3_continuous_target_distributions.png",
+  "figure_3_4_natural_missingness_by_target.png",
+  "figure_3_5_leakage_free_experimental_workflow.png",
+  "figure_4_2_continuous_recovery_nrmse.png",
+  "figure_4_3_copper_nrmse_by_masking_rate.png",
+  "figure_4_4_bili_nrmse_by_masking_rate.png",
+  "figure_4_5_albumin_nrmse_by_masking_rate.png",
+  "figure_4_6_binary_recovery_metrics.png",
+  "figure_4_7_overall_method_ranking.png",
+  "figure_4_8_mice_training_chain_traces.png",
+  "supplementary_benchmark_log.png",
+  "supplementary_continuous_distributions.png",
+  "supplementary_masked_albumin_example.png",
+  "supplementary_mice_bayesian_ridge_code.png",
+  "supplementary_nrmse_at_30_percent.png",
+  "supplementary_runtime_and_temporal_preservation.png"
+]

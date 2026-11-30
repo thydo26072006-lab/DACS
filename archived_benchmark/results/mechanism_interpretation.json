@@ -1,0 +1,10 @@
+{
+  "alpha": 0.05,
+  "reject_mcar_in_landmark_diagnostics": true,
+  "masking_family": "empirical_MAR_working",
+  "reason": "Little mixed test or Holm-adjusted Welch rejects",
+  "caveat": "Failure to reject does not prove MCAR; rejection does not identify MAR versus MNAR. Landmark diagnostics do not exhaust all longitudinal mechanisms.",
+  "training_only": true,
+  "n_training_patients": 218,
+  "evaluation_design": "Empirical MAR only at 10/20/30%, as explicitly requested in the revision. MCAR tests are diagnostics, not masking scenarios."
+}

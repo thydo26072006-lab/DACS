@@ -1,0 +1,3 @@
+﻿statistic,df,p_value,n_patients,n_variables,patterns,em_iterations,em_converged,minimum_pattern_size,variables,scope
+120.352566263,51,1.55460026827e-07,218,9,8,35,True,3,"['age', 'sex_num', 'trt', 'day', 'ascites', 'hepato', 'log_bili', 'albumin', 'log_copper']",last observed visit of each training patient; mixed binary/continuous approximation
+4.77267061644,4,0.311428032866,218,5,2,16,True,52,"['age', 'day', 'log_bili', 'albumin', 'log_copper']",continuous-only sensitivity; primarily tests copper missingness

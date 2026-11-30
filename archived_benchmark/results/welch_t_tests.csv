@@ -1,0 +1,3 @@
+﻿test,missing_variable,feature,unit,n_missing_group,n_observed_group,mean_missing_group,mean_observed_group,mean_difference,t,df,p_value,ci95_low,ci95_high,p_holm
+Tuổi theo tình trạng thiếu copper,copper,age,one_last_visit_per_training_patient,52,166,50.7682830519,50.3594336273,0.408849424574,0.227605862205,81.8783231902,0.820520051943,-3.16465187205,3.9823507212,1
+Ngày lần khám cuối theo tình trạng thiếu hepato tại lần cuối,hepato,day,one_last_visit_per_training_patient,44,174,1785.31818182,1673.99425287,111.323928945,0.591376302904,95.4168611413,0.555666764047,-262.369585166,485.017443055,1

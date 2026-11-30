@@ -1,0 +1,11 @@
+{
+  "rows": 1945,
+  "patients": 312,
+  "original_missing_cells": 876,
+  "split_patients": {
+    "train": 218,
+    "validation": 47,
+    "test": 47
+  },
+  "input_sha256": "6ef19d4ecd64e2fa091ba6b9ede89facaa8f2b17c557ab9ad3f90aab262ae20b"
+}

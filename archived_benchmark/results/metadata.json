@@ -1,0 +1,51 @@
+{
+  "mice_continuous": "BayesianRidge Gaussian posterior predictive",
+  "mice_binary": "Logistic Laplace posterior + Bernoulli",
+  "pmm": false,
+  "status": "complete",
+  "seed": 2026,
+  "rows": 1945,
+  "patients": 312,
+  "original_missing_cells": 876,
+  "split_patients": {
+    "train": 218,
+    "validation": 47,
+    "test": 47
+  },
+  "split_visits": {
+    "train": 1361,
+    "validation": 280,
+    "test": 304
+  },
+  "revision": "MICE BayesianRidge Gaussian posterior predictive; validation retuned on 9 MAR masks",
+  "validation_masks": 9,
+  "mask_seed_policy": "Retain prior empirical MAR seeds via explicit mechanism index 1",
+  "mechanisms": [
+    "empirical_MAR"
+  ],
+  "rates": [
+    0.1,
+    0.2,
+    0.3
+  ],
+  "repeats": 30,
+  "test_masks": 90,
+  "method_evaluations": 540,
+  "test_completed_datasets": 900,
+  "real_completed_datasets": 10,
+  "input_sha256": "6ef19d4ecd64e2fa091ba6b9ede89facaa8f2b17c557ab9ad3f90aab262ae20b",
+  "python": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "packages": {
+    "numpy": "2.5.1",
+    "pandas": "3.0.1",
+    "scipy": "1.18.0",
+    "sklearn": "1.9.0"
+  },
+  "elapsed_seconds": 102.78374549999717,
+  "protocol": "Inductive train-only fit. Visible past/future visits allowed for retrospective context. Fixed train/validation/test. No test refit.",
+  "score_aggregation": "For MICE: compute each score per draw, then average five scores per mask; never concatenate draws. Across masks: mean, SD, empirical quantiles, not population confidence intervals.",
+  "static_dynamic_coupling": "Dynamic models fit once using static chain-1 training fill; each test MI draw receives its corresponding static draw.",
+  "optional_downstream": "Not run; optional per WORKFLOW COMPARISON step 07D. Direct recovery and statistical/temporal preservation are primary.",
+  "rdata": "Input CSV used; binary RData not independently read in this environment."
+}
