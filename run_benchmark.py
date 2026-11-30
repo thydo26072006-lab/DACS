@@ -12,7 +12,6 @@ for name in ['OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS']:
     os.environ.setdefault(name, '1')
 import argparse
 import contextlib
-import inspect
 import shutil
 import matplotlib
 matplotlib.use('Agg')
@@ -23,7 +22,6 @@ from preprocess_data import preprocess, find_input
 # 1. SÁU PHƯƠNG PHÁP IMPUTATION VÀ ĐẶC TRƯNG DỌC
 # ===========================================================================
 
-import time
 
 import numpy as np
 
@@ -217,7 +215,6 @@ All six methods receive the same legal information. No ID coordinate is fitted.
 
     def fit(self, d):
         self.fills = {}
-        t = time.perf_counter()
         p = patient_matrix(d)
         self.static = FCS(self.method, binary=[0, 3, 4], targets=[0, 1], seed=self.seed, **self.config).fit(self.auxiliaries(p, True))
         static_draws = self.static.transform_draws(self.auxiliaries(p), seed=100)
@@ -229,7 +226,6 @@ All six methods receive the same legal information. No ID coordinate is fitted.
             if k == 0:
                 self.dynamic = FCS(self.method, binary=[0, 3, 6, 7], targets=[0, 1, 2], seed=self.seed + 71, **self.config).fit(vx)
                 break
-        self.fit_seconds = time.perf_counter() - t
         return self
 
     @staticmethod
@@ -385,7 +381,6 @@ import sys
 
 import json
 
-import time
 
 import hashlib
 
@@ -550,24 +545,6 @@ def preservation(truth, pred, mask, col):
             corrs.append(abs(np.corrcoef(a, x)[0, 1] - np.corrcoef(b, x)[0, 1]))
     return dict(mean_difference=float(b.mean() - a.mean()), abs_mean_difference=float(abs(b.mean() - a.mean())), variance_difference=float(np.var(b, ddof=1) - np.var(a, ddof=1)), abs_variance_difference=float(abs(np.var(b, ddof=1) - np.var(a, ddof=1))), mean_abs_correlation_difference=float(np.mean(corrs)), KS_statistic=float(ks_2samp(a, b, method='asymp').statistic), preservation_n=len(a))
 
-def temporal_score(truth, pred, mask, col, sd):
-    errors, trends, levels = ([], [], [])
-    for ix in truth.groupby('id', sort=False).indices.values():
-        a = truth[col].to_numpy()[ix]
-        b = pred[col].to_numpy()[ix]
-        days = truth.day.to_numpy()[ix] / 365.25
-        valid = np.isfinite(a[:-1]) & np.isfinite(a[1:]) & (np.diff(days) > 0)
-        touched = mask[col].to_numpy()[ix]
-        valid &= touched[:-1] | touched[1:]
-        if valid.any():
-            da, db = (np.diff(a)[valid] / np.diff(days)[valid], np.diff(b)[valid] / np.diff(days)[valid])
-            errors.extend((db - da).tolist())
-            levels.extend((np.diff(b)[valid] - np.diff(a)[valid]).tolist())
-        obs = np.isfinite(a)
-        if obs.sum() >= 3 and touched.any():
-            trends.append(np.polyfit(days[obs], b[obs], 1)[0] - np.polyfit(days[obs], a[obs], 1)[0])
-    return dict(n_edges=len(errors), slope_MAE_per_year=float(np.mean(np.abs(errors))) if errors else np.nan, slope_NMAE_per_year=float(np.mean(np.abs(errors)) / sd) if errors else np.nan, adjacent_change_MAE=float(np.mean(np.abs(levels))) if levels else np.nan, n_trend_patients=len(trends), trend_MAE_per_year=float(np.mean(np.abs(trends))) if trends else np.nan)
-
 def choose_models(train, val, plan, sd):
     validation = []
     masks = []
@@ -580,7 +557,6 @@ def choose_models(train, val, plan, sd):
     for method in METHODS:
         best = np.inf
         for config in candidates[method]:
-            start = time.perf_counter()
             print('FIT', method, config, flush=True)
             model = LongitudinalImputer(method, config).fit(train)
             values = []
@@ -597,7 +573,7 @@ def choose_models(train, val, plan, sd):
                     per_draw.append(np.mean(errors))
                 values.append(np.mean(per_draw))
             result = float(np.mean(values))
-            validation.append(dict(method=method, config=json.dumps(config), validation_loss=result, validation_masks=len(masks), seconds=time.perf_counter() - start, train_fit_seconds=model.fit_seconds))
+            validation.append(dict(method=method, config=json.dumps(config), validation_loss=result, validation_masks=len(masks)))
             print('VALIDATED', method, config, 'loss=', round(result, 6), flush=True)
             if result < best:
                 best, chosen[method], configs[method] = (result, model, config)
@@ -619,7 +595,6 @@ def summarize(frame, metrics, group, filename):
     return pd.DataFrame(rows)
 
 def run_benchmark():
-    started = time.perf_counter()
     OUT.mkdir(exist_ok=True)
     d = clean(pd.read_csv(ROOT / 'input/EP16dat4.csv'))
     original_columns = list(d)
@@ -667,9 +642,8 @@ def run_benchmark():
             for item in fitted.iteration_diagnostics:
                 convergence.append(dict(method=method, component=component, **item))
     save(convergence, 'iteration_diagnostics.csv')
-    metrics, stats, temporal, timing, audit, masking, manifest, traces = ([], [], [], [], [], [], [], [])
+    metrics, stats, audit, masking, manifest, traces = ([], [], [], [], [], [])
     for method, model in chosen.items():
-        timing.append(dict(method=method, stage='train_fit_selected', seconds=model.fit_seconds))
         if method in ['MICE', 'RF-FCS']:
             for component, fitted in [('static', model.static), ('dynamic', model.dynamic)]:
                 for row in fitted.trace:
@@ -697,11 +671,8 @@ def run_benchmark():
         save(truths, f'ground_truth/{scenario}.csv.gz')
         manifest.append(dict(**meta, scenario=scenario, seed=seed, mask_sha256=hashlib.sha256(mask.to_numpy().tobytes()).hexdigest()))
         for method in METHODS:
-            start = time.perf_counter()
             trace = [] if method == 'MICE' and repeat == 0 and (rate == 0.3) else None
             draws = chosen[method].transform_draws(hidden, seed, trace)
-            seconds = time.perf_counter() - start
-            timing.append(dict(**meta, method=method, stage='test_transform', seconds=seconds, draws=len(draws)))
             if trace:
                 traces.extend((dict(method=method, component='static_then_dynamic', stage='test', scenario=scenario, **row) for row in trace))
             predictions = []
@@ -717,17 +688,13 @@ def run_benchmark():
                     stats.append(dict(**base, **preservation(test, filled, mask, col)))
                     ix = np.flatnonzero(choose)
                     predictions.extend((dict(**base, patient_id=int(test.id.iloc[i]), day=int(test.day.iloc[i]), row_index=int(i), true_value=float(test[col].iloc[i]), imputed_value=float(filled[col].iloc[i]), scoring_unit='patient' if col in STATIC else 'visit') for i in ix))
-                    if col in DYNAMIC:
-                        temporal.append(dict(**base, **temporal_score(test, filled, mask, col, sd[col])))
             pd.DataFrame(predictions).to_csv(prediction_path, mode='w' if predicted_header else 'a', header=predicted_header, index=False, encoding='utf-8-sig' if predicted_header else 'utf-8', float_format='%.12g')
             predicted_header = False
         save(masking, 'masking_summary.csv')
         save(manifest, 'mask_manifest.csv')
-        save(timing, 'runtime_detail.csv')
         print('TEST', scenario, 'completed', len(manifest), '/90', flush=True)
     save(metrics, 'metrics_per_draw.csv')
     save(stats, 'statistical_preservation_per_draw.csv')
-    save(temporal, 'temporal_metrics_per_draw.csv')
     save(traces, 'convergence_trace.csv')
     group = ['mechanism', 'missing_rate', 'repeat', 'method', 'variable']
     numeric = ['RMSE', 'MAE', 'Bias', 'NRMSE', 'MCR', 'BalancedAccuracy', 'F1', 'n_scored', 'n_positive', 'TN', 'FP', 'FN', 'TP']
@@ -741,12 +708,6 @@ def run_benchmark():
     st = st.groupby(group, as_index=False)[statcols].mean()
     save(st, 'statistical_preservation.csv')
     summarize(st, statcols, ['mechanism', 'missing_rate', 'method', 'variable'], 'statistical_preservation_summary.csv')
-    te = pd.DataFrame(temporal)
-    tecols = [c for c in te if c not in group + ['draw']]
-    te = te.groupby(group, as_index=False)[tecols].mean()
-    save(te, 'temporal_metrics.csv')
-    summarize(te, tecols, ['mechanism', 'missing_rate', 'method', 'variable'], 'temporal_summary.csv')
-    summarize(pd.DataFrame(timing).query("stage == 'test_transform'"), ['seconds'], ['mechanism', 'missing_rate', 'method'], 'runtime_summary.csv')
     pairs = []
     for (mech, rate, col), part in avg.groupby(['mechanism', 'missing_rate', 'variable']):
         metric = 'MCR' if col in ['ascites', 'hepato'] else 'NRMSE'
@@ -762,9 +723,9 @@ def run_benchmark():
             save(filled[original_columns], filename)
             audit.append(dict(method=method, draw=draw, stage='real_missing', file=filename, rows=len(d), remaining_missing=0, observed_changed=0, static_conflicts=0, binary_invalid=0))
     save(audit, 'quality_control.csv')
-    metadata = dict(mice_continuous='BayesianRidge Gaussian posterior predictive', mice_binary='Logistic Laplace posterior + Bernoulli', pmm=False, status='complete', seed=SEED, rows=len(d), patients=int(d.id.nunique()), original_missing_cells=int(d[original_columns].isna().sum().sum()), split_patients=dict(train=len(train_ids), validation=len(val_ids), test=len(test_ids)), split_visits=dict(train=len(train), validation=len(val), test=len(test)), revision='MICE BayesianRidge Gaussian posterior predictive; validation retuned on 9 MAR masks', validation_masks=9, mask_seed_policy='Retain prior empirical MAR seeds via explicit mechanism index 1', mechanisms=MECHANISMS, rates=RATES, repeats=30, test_masks=len(manifest), method_evaluations=len(manifest) * len(METHODS), test_completed_datasets=len([r for r in audit if r.get('stage') != 'real_missing']), real_completed_datasets=10, input_sha256=hashlib.sha256((ROOT / 'input/EP16dat4.csv').read_bytes()).hexdigest(), python=sys.version, platform=platform.platform(), packages=dict(numpy=np.__version__, pandas=pd.__version__, scipy=scipy.__version__, sklearn=sklearn.__version__), elapsed_seconds=time.perf_counter() - started, protocol='Inductive train-only fit. Visible past/future visits allowed for retrospective context. Fixed train/validation/test. No test refit.', score_aggregation='For MICE: compute each score per draw, then average five scores per mask; never concatenate draws. Across masks: mean, SD, empirical quantiles, not population confidence intervals.', static_dynamic_coupling='Dynamic models fit once using static chain-1 training fill; each test MI draw receives its corresponding static draw.', optional_downstream='Not run; optional per WORKFLOW COMPARISON step 07D. Direct recovery and statistical/temporal preservation are primary.', rdata='Input CSV used; binary RData not independently read in this environment.')
+    metadata = dict(mice_continuous='BayesianRidge Gaussian posterior predictive', mice_binary='Logistic Laplace posterior + Bernoulli', pmm=False, status='complete', seed=SEED, rows=len(d), patients=int(d.id.nunique()), original_missing_cells=int(d[original_columns].isna().sum().sum()), split_patients=dict(train=len(train_ids), validation=len(val_ids), test=len(test_ids)), split_visits=dict(train=len(train), validation=len(val), test=len(test)), revision='MICE BayesianRidge Gaussian posterior predictive; validation retuned on 9 MAR masks', validation_masks=9, mask_seed_policy='Retain prior empirical MAR seeds via explicit mechanism index 1', mechanisms=MECHANISMS, rates=RATES, repeats=30, test_masks=len(manifest), method_evaluations=len(manifest) * len(METHODS), test_completed_datasets=len([r for r in audit if r.get('stage') != 'real_missing']), real_completed_datasets=10, input_sha256=hashlib.sha256((ROOT / 'input/EP16dat4.csv').read_bytes()).hexdigest(), python=sys.version, platform=platform.platform(), packages=dict(numpy=np.__version__, pandas=pd.__version__, scipy=scipy.__version__, sklearn=sklearn.__version__), protocol='Inductive train-only fit. Visible past/future visits allowed for retrospective context. Fixed train/validation/test. No test refit.', score_aggregation='For MICE: compute each score per draw, then average five scores per mask; never concatenate draws. Across masks: mean, SD, empirical quantiles, not population confidence intervals.', static_dynamic_coupling='Dynamic models fit once using static chain-1 training fill; each test MI draw receives its corresponding static draw.', rdata='Input CSV used; binary RData not independently read in this environment.')
     write_json(metadata, 'metadata.json')
-    print('COMPLETE', round(metadata['elapsed_seconds'], 1), 'seconds', flush=True)
+    print('BENCHMARK COMPLETE', flush=True)
 
 
 # ===========================================================================
@@ -954,18 +915,15 @@ def run_deletion(results=None):
     rows = []
     for split, part in {'all': d, **parts}.items():
         rows.extend(analyze_frame(part, destination, 'natural', split))
-    for file in sorted((results / 'masked_test').glob('*.csv.gz')):
-        hidden = pd.read_csv(file)
-        rows.extend(analyze_frame(hidden, destination, file.name.removesuffix('.csv.gz'), 'test'))
     summary = pd.DataFrame(rows)
     summary.to_csv(destination / 'listwise_summary.csv', index=False)
     pair_rows = []
-    for file in sorted(destination.glob('*/*/*_pairs.csv')):
+    for file in sorted((destination / 'natural').glob('*/*_pairs.csv')):
         pairs = pd.read_csv(file)
         pair_rows.append(dict(scenario=file.parent.parent.name, split=file.parent.name, level=file.name.removesuffix('_pairs.csv'), unique_pairs=len(pairs), retained_min=int(pairs.retained_cases.min()), retained_median=float(pairs.retained_cases.median()), retained_max=int(pairs.retained_cases.max()), undefined_correlations=int(pairs.pearson_r.isna().sum())))
     pd.DataFrame(pair_rows).to_csv(destination / 'pairwise_summary.csv', index=False)
     fig, axes = plt.subplots(1, 2, figsize=(13, 5))
-    natural = summary[summary.scenario.eq('natural')]
+    natural = summary
     natural.pivot(index='split', columns='level', values='excluded_pct').plot.bar(ax=axes[0], rot=0)
     axes[0].set(ylabel='Cases excluded (%)', title='Listwise deletion', ylim=(0, 105))
     counts = pd.read_csv(destination / 'natural/all/visit_pair_counts.csv', index_col=0)
@@ -989,8 +947,7 @@ def run_deletion(results=None):
     text += 'Mỗi cặp có cỡ mẫu riêng. Pairwise không tạo một bảng đầy đủ và ma trận tương quan không nhất thiết bán xác định dương. '
     text += 'Patient_mean lấy trung bình phần quan sát; với nhị phân, đó là tỷ lệ quan sát dương. '
     text += 'Hai mức bệnh nhân là hai phân tích khác nhau. Các lần khám cùng bệnh nhân có phụ thuộc; không diễn giải p-value độc lập từ Pearson.\n\n'
-    text += 'Deletion không dự đoán ô thiếu: RMSE/NRMSE/MCR tại ô che là không áp dụng, không ghi bằng 0. '
-    text += 'Bảng summary có thêm kết quả trên 90 mặt nạ test dùng chung với imputation khi đã chạy benchmark.\n'
+    text += 'Deletion không dự đoán ô thiếu nên không có RMSE, NRMSE hoặc MCR.\n'
     (destination / 'deletion_summary.md').write_text(text, encoding='utf-8')
     print(natural[natural.split.eq('all')].to_string(index=False))
     return summary
@@ -1000,108 +957,22 @@ def run_deletion(results=None):
 # 7. FIGURE TỪ BẢNG KẾT QUẢ: 01–07
 # ===========================================================================
 
-import base64
-
-import hashlib
-
-import html
-
-import json
-
-import textwrap
-
-import zipfile
-
-from pathlib import Path
-
-from xml.sax.saxutils import escape
-
-import numpy as np
-
-import pandas as pd
-
-import matplotlib
-
-matplotlib.use('Agg')
-
-import matplotlib.pyplot as plt
-
-from matplotlib.backends.backend_pdf import PdfPages
-
 COLORS = dict(zip(METHODS, ['#64748b', '#c084fc', '#eab308', '#0891b2', '#2563eb', '#ef4444']))
 
-def fmt(x):
-    if pd.isna(x):
-        return '—'
-    if isinstance(x, (int, np.integer)):
-        return str(x)
-    if isinstance(x, (float, np.floating)):
-        return f'{x:.4g}'
-    return str(x)
-
-def mdtable(frame):
-    cols = list(frame)
-    return '\n'.join(['| ' + ' | '.join(cols) + ' |', '| ' + ' | '.join(['---'] * len(cols)) + ' |'] + ['| ' + ' | '.join((fmt(v) for v in row)) + ' |' for row in frame.itertuples(index=False, name=None)])
-
-def xlsx(tables, path):
-    """Minimal standards-compliant .xlsx with readable widths and frozen header."""
-    ns = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
-    rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
-    names = list(tables)
-    with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
-        overrides = ''.join((f'<Override PartName="/xl/worksheets/sheet{i}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' for i in range(1, len(names) + 1)))
-        z.writestr('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' + overrides + '</Types>')
-        z.writestr('_rels/.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + rel + '/officeDocument" Target="xl/workbook.xml"/></Relationships>')
-        z.writestr('xl/workbook.xml', '<workbook xmlns="' + ns + '" xmlns:r="' + rel + '"><sheets>' + ''.join((f'<sheet name="{escape(name)}" sheetId="{i}" r:id="rId{i}"/>' for i, name in enumerate(names, 1))) + '</sheets></workbook>')
-        z.writestr('xl/_rels/workbook.xml.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + ''.join((f'<Relationship Id="rId{i}" Type="{rel}/worksheet" Target="worksheets/sheet{i}.xml"/>' for i in range(1, len(names) + 1))) + '</Relationships>')
-
-        def coord(n):
-            result = ''
-            while n:
-                n, r = divmod(n - 1, 26)
-                result = chr(65 + r) + result
-            return result
-        for i, (name, frame) in enumerate(tables.items(), 1):
-            rows = []
-            for ri, row in enumerate([list(frame)] + [list(r) for r in frame.itertuples(index=False, name=None)], 1):
-                cells = []
-                for ci, v in enumerate(row, 1):
-                    address = f'{coord(ci)}{ri}'
-                    if pd.isna(v):
-                        cells.append(f'<c r="{address}"/>')
-                    elif isinstance(v, (int, float, np.number)) and (not isinstance(v, (bool, np.bool_))):
-                        cells.append(f'<c r="{address}"><v>{v}</v></c>')
-                    else:
-                        cells.append(f'<c r="{address}" t="inlineStr"><is><t>{escape(str(v))}</t></is></c>')
-                rows.append(f'<row r="{ri}">' + ''.join(cells) + '</row>')
-            z.writestr(f'xl/worksheets/sheet{i}.xml', '<worksheet xmlns="' + ns + '"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="' + str(len(frame.columns)) + '" width="19" customWidth="1"/></cols><sheetData>' + ''.join(rows) + '</sheetData><autoFilter ref="A1:' + coord(len(frame.columns)) + str(len(frame) + 1) + '"/></worksheet>')
 
 def plot_core_figures():
     FIG.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({'font.family': 'DejaVu Serif', 'font.size': 12, 'axes.spines.top': False, 'axes.spines.right': False, 'figure.facecolor': 'white', 'axes.grid': True, 'grid.alpha': 0.15})
-    metadata = json.loads((OUT / 'metadata.json').read_text(encoding='utf-8'))
-    validation_path = OUT / 'validation_summary.json'
-    validation = json.loads(validation_path.read_text(encoding='utf-8')) if validation_path.exists() else {'status': 'pending independent audit'}
     d = pd.read_csv(ROOT / 'input/EP16dat4.csv')
     profile = pd.read_csv(OUT / 'missingness_summary.csv')
     comp = pd.read_csv(OUT / 'model_comparison.csv')
-    continuous = pd.read_csv(OUT / 'imputation_metrics_continuous.csv')
-    binary = pd.read_csv(OUT / 'imputation_metrics_binary.csv')
-    runtime = pd.read_csv(OUT / 'runtime_summary.csv')
-    ttests = pd.read_csv(OUT / 'welch_t_tests.csv')
-    little = pd.read_csv(OUT / 'little_mcar_tests.csv')
-    configs = json.loads((OUT / 'selected_configs.json').read_text(encoding='utf-8'))
-    masking = pd.read_csv(OUT / 'masking_summary.csv')
     trace = pd.read_csv(OUT / 'convergence_trace.csv')
-    temporal = pd.read_csv(OUT / 'temporal_summary.csv')
-    figure_files = []
 
     def finish(fig, filename, title):
         fig.suptitle(title, fontsize=14, weight='bold')
         fig.tight_layout(rect=[0, 0, 1, 0.96])
         path = FIG / filename
         fig.savefig(path, dpi=170, bbox_inches='tight')
-        figure_files.append((title, path))
         plt.close(fig)
     fig, ax = plt.subplots(2, 2, figsize=(13, 9))
     ax[0, 0].bar(profile.variable, profile.missing_fraction * 100, color='#2563eb')
@@ -1121,12 +992,6 @@ def plot_core_figures():
     ax[1, 1].set(xticks=[0, 1], xticklabels=['ascites (patient level)', 'hepato (visit level)'], title='Observed class distribution')
     ax[1, 1].legend()
     finish(fig, 'figure_3_2_exploratory_data_analysis.png', 'Original data: 1,945 visits, 312 patients, 876 missing cells')
-    fig, ax = plt.subplots(1, 3, figsize=(13, 4))
-    for a, col in zip(ax, ['copper', 'bili', 'albumin']):
-        values = d.groupby('id')[col].first().dropna() if col == 'copper' else d[col].dropna()
-        a.hist(values, bins=30, color='#0891b2', edgecolor='white')
-        a.set(title=col, xlabel='Observed value', ylabel='Number of observations')
-    finish(fig, 'supplementary_continuous_distributions.png', 'Continuous variable distributions (one copper value per patient)')
     fig, ax = plt.subplots(1, 3, figsize=(14, 5), sharex=True, squeeze=False)
     for row, mech in enumerate(['empirical_MAR']):
         for a, col in zip(ax[row], ['copper', 'bili', 'albumin']):
@@ -1147,28 +1012,6 @@ def plot_core_figures():
             a.set(title=f'{col} . {metric}', xlabel='Masking rate (%)', ylabel=metric)
     ax[0, 0].legend(fontsize=12, ncol=2)
     finish(fig, 'figure_4_6_binary_recovery_metrics.png', 'Empirical MAR: MCR, balanced accuracy, and F1 (BA and F1 exclude single-class masks)')
-    fig, ax = plt.subplots(1, 3, figsize=(14, 5))
-    for a, col in zip(ax, ['copper', 'bili', 'albumin']):
-        p = continuous[(continuous.mechanism == 'empirical_MAR') & (continuous.missing_rate == 0.3) & (continuous.variable == col)]
-        values = [p.loc[p.method == m, 'NRMSE'].to_numpy() for m in METHODS]
-        bp = a.boxplot(values, tick_labels=METHODS, patch_artist=True)
-        for box, m in zip(bp['boxes'], METHODS):
-            box.set_facecolor(COLORS[m])
-            box.set_alpha(0.6)
-        a.tick_params(axis='x', rotation=45)
-        a.set(title=col, ylabel='NRMSE across 30 masks')
-    finish(fig, 'supplementary_nrmse_at_30_percent.png', 'Empirical MAR at 30%: test error distributions')
-    fig, ax = plt.subplots(1, 2, figsize=(12, 5))
-    for method in METHODS:
-        p = runtime[(runtime.mechanism == 'empirical_MAR') & (runtime.method == method)].sort_values('missing_rate')
-        ax[0].plot(p.missing_rate * 100, p.seconds_mean, marker='o', label=method, color=COLORS[method])
-    ax[0].set(yscale='log', xlabel='Masking rate (%)', ylabel='Seconds per mask (log scale)', title='Transform time (all five MICE imputations included)')
-    ax[0].legend(fontsize=12, ncol=2)
-    p = temporal[(temporal.mechanism == 'empirical_MAR') & (temporal.missing_rate == 0.3) & (temporal.variable == 'albumin')].set_index('method').reindex(METHODS)
-    ax[1].bar(METHODS, p.slope_NMAE_per_year_mean, color=[COLORS[m] for m in METHODS])
-    ax[1].tick_params(axis='x', rotation=45)
-    ax[1].set(ylabel='Annual slope MAE / training SD', title='Albumin slope preservation at 30% masking')
-    finish(fig, 'supplementary_runtime_and_temporal_preservation.png', 'Runtime and temporal preservation')
     fig, ax = plt.subplots(1, 3, figsize=(14, 4))
     for a, (component, column, label) in zip(ax, [('static', 0, 'ascites'), ('static', 1, 'copper'), ('dynamic', 0, 'hepato')]):
         p = trace[(trace.method == 'MICE') & (trace.stage == 'train') & (trace.component == component) & (trace.column == column)]
@@ -1180,14 +1023,12 @@ def plot_core_figures():
 
 
 # ===========================================================================
-# 8. FIGURE BỔ SUNG VÀ BẢY FIGURE TRONG PDF 51 TRANG
+# 8. REPORT FIGURES
 # ===========================================================================
 
 import json
 
-import re
 
-import textwrap
 
 from pathlib import Path
 
@@ -1205,21 +1046,13 @@ def make_figures(results=None):
     r = Path(results) if results else ROOT / 'results'
     f = r / 'figures'
     f.mkdir(parents=True, exist_ok=True)
-    
+
     plot_core_figures()
 
     def save(name):
         plt.gcf().savefig(f / name, dpi=180, bbox_inches='tight')
         plt.close()
 
-    def source_image(text, name, title):
-        lines = [line for raw in text.splitlines() for line in textwrap.wrap(raw, 96, replace_whitespace=False, drop_whitespace=False) or ['']]
-        fig, ax = plt.subplots(figsize=(12, max(2, len(lines) * 0.23 + 0.9)))
-        fig.patch.set_facecolor('#f2f5f8')
-        ax.set_axis_off()
-        ax.text(0, 1, title, transform=ax.transAxes, fontsize=13, weight='bold', va='top')
-        ax.text(0, 0.87, '\n'.join(lines), transform=ax.transAxes, fontsize=9, fontfamily='DejaVu Sans Mono', va='top')
-        save(name)
     frame = pd.concat([pd.read_csv(r / f'imputation_metrics_{kind}.csv') for kind in ['continuous', 'binary']], ignore_index=True)
     ranks = []
     for (mechanism, rate, variable), group in frame.groupby(['mechanism', 'missing_rate', 'variable']):
@@ -1243,21 +1076,6 @@ def make_figures(results=None):
     axes[1].legend(fontsize=8, ncol=2)
     fig.tight_layout()
     save('figure_4_7_overall_method_ranking.png')
-    code = inspect.getsource(FCS.fit) + chr(10) + inspect.getsource(FCS.predict)
-    snippet = '\n'.join((line for line in code.splitlines() if any((v in line for v in ['BayesianRidge().fit', "item['model'] = model", 'mean, std =', 'rng.normal(mean, std)']))))
-    source_image(snippet, 'supplementary_mice_bayesian_ridge_code.png', 'MICE implementation for continuous targets')
-    pred = pd.read_csv(r / 'masked_predictions.csv')
-    part = pred[pred.variable.eq('albumin') & pred.missing_rate.eq(0.3) & pred['repeat'].eq(1)]
-    preferred = part[part.patient_id.eq(5) & part.day.eq(1455)]
-    case = (preferred if len(preferred) else part).iloc[0]
-    selected = part[part.patient_id.eq(case.patient_id) & part.day.eq(case.day)]
-    selected.to_csv(r / 'masked_case_recomputed.csv', index=False)
-    source_image(selected[['method', 'draw', 'true_value', 'imputed_value']].to_string(index=False), 'supplementary_masked_albumin_example.png', f'Imputation results: patient ID {int(case.patient_id)}, day {int(case.day)}, albumin')
-    log = ROOT / 'benchmark.log'
-    if log.exists():
-        lines = log.read_text(encoding='utf-8').splitlines()[-8:]
-        lines = [line.replace('Đã dựng', 'Generated').replace('figures tại', 'figures at').replace('HOÀN TẤT:', 'COMPLETE:') for line in lines]
-        source_image('\n'.join(lines), 'supplementary_benchmark_log.png', 'Benchmark log excerpt: ' + log.name)
     continuous = pd.read_csv(r / 'imputation_metrics_continuous.csv')
     colors = ['#9b9b9b', '#b4b4b4', '#cdcdcd', '#6b8196', '#34485c', '#718d80']
     for v in ['copper', 'bili', 'albumin']:

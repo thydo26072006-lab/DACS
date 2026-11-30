@@ -10,11 +10,5 @@
   "figure_4_5_albumin_nrmse_by_masking_rate.png",
   "figure_4_6_binary_recovery_metrics.png",
   "figure_4_7_overall_method_ranking.png",
-  "figure_4_8_mice_training_chain_traces.png",
-  "supplementary_benchmark_log.png",
-  "supplementary_continuous_distributions.png",
-  "supplementary_masked_albumin_example.png",
-  "supplementary_mice_bayesian_ridge_code.png",
-  "supplementary_nrmse_at_30_percent.png",
-  "supplementary_runtime_and_temporal_preservation.png"
+  "figure_4_8_mice_training_chain_traces.png"
 ]

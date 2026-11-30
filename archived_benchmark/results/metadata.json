@@ -42,10 +42,8 @@
     "scipy": "1.18.0",
     "sklearn": "1.9.0"
   },
-  "elapsed_seconds": 102.78374549999717,
   "protocol": "Inductive train-only fit. Visible past/future visits allowed for retrospective context. Fixed train/validation/test. No test refit.",
   "score_aggregation": "For MICE: compute each score per draw, then average five scores per mask; never concatenate draws. Across masks: mean, SD, empirical quantiles, not population confidence intervals.",
   "static_dynamic_coupling": "Dynamic models fit once using static chain-1 training fill; each test MI draw receives its corresponding static draw.",
-  "optional_downstream": "Not run; optional per WORKFLOW COMPARISON step 07D. Direct recovery and statistical/temporal preservation are primary.",
   "rdata": "Input CSV used; binary RData not independently read in this environment."
 }
