@@ -23,4 +23,11 @@ Use Python 3.12 with NumPy, pandas, SciPy, scikit-learn, Matplotlib 3.9 or later
 python run_benchmark.py --input archived_benchmark/input/EP16dat4.csv --output ../benchmark_run
 ```
 
+## Results
+
+- **Deletion.** Listwise deletion retained 1,150 of 1,945 visits (59.1%) and 150 of 312 complete patient histories (48.1%). [Deletion summary](archived_benchmark/results/deletion/natural_summary.csv)
+- **Overall ranking.** KNN and RF-FCS had the best mean ranks across targets and masking rates (2.003 and 2.028, respectively, with lower ranks better). [Overall ranking](archived_benchmark/results/ranking_recomputed.csv)
+- **Continuous targets.** KNN had the lowest mean NRMSE for all three targets at 10% masking. At 20%, KNN led for copper and RF-FCS led for bili and albumin. At 30%, RF-FCS led for all three, with mean NRMSE of 0.509 for copper, 0.548 for bili, and 0.893 for albumin. MICE had the lowest mean absolute variance error for bili and albumin at all three masking rates. [Model comparison](archived_benchmark/results/model_comparison.csv) · [Distribution preservation](archived_benchmark/results/statistical_preservation_summary.csv)
+- **Binary targets.** For hepato, KNN had the lowest mean misclassification rate at 10% and 20% masking (12.4% and 16.4%). RF-FCS led at 30% (18.6%). Several methods tied for the lowest mean misclassification rate on ascites. [Binary recovery figure](archived_benchmark/results/figures/figure_4_6_binary_recovery_metrics.png)
+
 [Archived results](archived_benchmark/results) · [Wilcoxon–Holm results](archived_benchmark/results/paired_wilcoxon_holm.csv)
